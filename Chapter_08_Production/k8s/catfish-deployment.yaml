@@ -1,0 +1,56 @@
+# Book sections: "Deploying on Kubernetes", "Creating a k8s Cluster",
+#                "Scaling Services", "Updates and Cleaning Up"
+#
+# Deploy (needs a cluster, e.g. GKE, minikube or kind, and the image pushed to a registry):
+#   kubectl apply -f k8s/catfish-deployment.yaml
+#   kubectl get pods
+#   kubectl get service catfish-service        # wait for EXTERNAL-IP
+# Scale:
+#   kubectl scale deployment catfish-service --replicas=4
+# Update to a new image version:
+#   kubectl set image deployment/catfish-service catfish-service=<registry>/catfish-service:v2
+# Clean up:
+#   kubectl delete -f k8s/catfish-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catfish-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: catfish-service
+  template:
+    metadata:
+      labels:
+        app: catfish-service
+    spec:
+      containers:
+        - name: catfish-service
+          image: <your-registry>/catfish-service:v1     # e.g. gcr.io/<project>/catfish-service:v1
+          ports:
+            - containerPort: 5000
+          env:
+            - name: CATFISH_MODEL_LOCATION
+              value: /app/catfish_model.pth
+          resources:
+            requests: { cpu: "500m", memory: "512Mi" }
+            limits:   { cpu: "1",    memory: "1Gi" }
+          readinessProbe:            # only send traffic once the model is loaded
+            httpGet: { path: /, port: 5000 }
+            initialDelaySeconds: 5
+          livenessProbe:
+            httpGet: { path: /, port: 5000 }
+            periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: catfish-service
+spec:
+  type: LoadBalancer
+  selector:
+    app: catfish-service
+  ports:
+    - port: 80
+      targetPort: 5000

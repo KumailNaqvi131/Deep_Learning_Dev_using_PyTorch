@@ -1,0 +1,14 @@
+# Core: needed by every chapter
+torch>=2.2
+torchvision>=0.17
+torchaudio>=2.2        # Chapter 6
+numpy
+pillow
+pandas                 # Chapter 5 (reading the tweets CSV)
+
+# Optional: scripts skip these features (with a message) if they are missing
+matplotlib             # plots (Ch. 2, 4, 6)
+tensorboard            # Ch. 7
+flask                  # Ch. 8 web service
+prometheus_client      # Ch. 8 metrics
+transformers           # Ch. 9 GPT-2 / BERT
